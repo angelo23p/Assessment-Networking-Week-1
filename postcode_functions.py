@@ -36,7 +36,24 @@ def validate_postcode(postcode: str) -> bool:
     return data["result"]
 
 def get_postcode_for_location(lat: float, long: float) -> str:
-    pass
+    """Returns the name of the nearest postcode"""
+
+    if not isinstance(lat, float) or not isinstance(long, float):
+        raise TypeError("Function expects two floats.")
+
+    url = f"https://api.postcodes.io/postcodes?lon={long}&lat={lat}"
+
+    response = req.get(url)
+
+    if response.status_code >= 500:
+        raise req.RequestException("Unable to access API.")
+
+    data = response.json()
+
+    if not data['result']:
+        raise ValueError("No relevant postcode found.")
+
+    return data['result'][0]["postcode"]
 
 
 def get_postcode_completions(postcode_start: str) -> list[str]:
