@@ -57,8 +57,45 @@ def get_postcode_for_location(lat: float, long: float) -> str:
 
 
 def get_postcode_completions(postcode_start: str) -> list[str]:
-    pass
+    """Returns matching postcodes"""
+
+    if not isinstance(postcode_start, str):
+        raise TypeError("Function expects a string.")
+
+    url = f"https://api.postcodes.io/postcodes/{postcode_start}/autocomplete"
+
+    response = req.get(url)
+    
+    if response.status_code >= 500:
+        raise req.RequestException("Unable to access API.")
+
+    data = response.json()
+
+    return data['result']
+
 
 
 def get_postcodes_details(postcodes: list[str]) -> dict:
-    pass
+    """Returns postcode information for multiple locations"""
+
+    if not isinstance(postcodes, list):
+        raise TypeError("Function expects a list of strings.")
+
+    for postcode in postcodes:
+        if not isinstance(postcode, str):
+            raise TypeError("Function expects a list of strings.")
+
+    url = "https://api.postcodes.io/postcodes"
+
+    payload = {
+        "postcodes":postcodes
+    }
+
+    response = req.post(url, json=payload)
+
+    if response.status_code >= 500:
+        raise req.RequestException("Unable to access API.")
+
+    data = response.json()
+
+    return data["result"]
