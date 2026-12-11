@@ -102,6 +102,8 @@ def get_postcode_completions(postcode_start: str) -> list[str]:
     if postcode_start not in cache:
         cache[postcode_start] = {}
 
+    cache[postcode_start]["completions"] = result
+
     save_cache(cache)
 
     return result
