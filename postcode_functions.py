@@ -20,8 +20,20 @@ def save_cache(cache: dict):
 
 
 def validate_postcode(postcode: str) -> bool:
-    pass
+    """Checks whether a postcode is valid using the Postcodes API"""
+    if not isinstance(postcode, str):
+        raise TypeError("Function expects a string.")
 
+    url = f"https://api.postcodes.io/postcodes/{postcode}/validate"
+
+    response = req.get(url)
+
+    if response.status_code >= 500:
+        raise req.RequestException("Unable to access API.")
+
+    data = response.json()
+
+    return data["result"]
 
 def get_postcode_for_location(lat: float, long: float) -> str:
     pass
